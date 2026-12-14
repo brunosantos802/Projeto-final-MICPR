@@ -390,7 +390,7 @@ void timer_1(void){
 }
 
 void heartbeat(void){
-    if (heartbeat_counter >= 5) // if its been 5 timer interrupts (500ms)
+    if (heartbeat_counter >= 5) // if its been 5 timer interrupts (5 * 50ms = 250ms -> LED blinks with a 500ms period)
     {
         HB_LED_Toggle(); // toggle the heartbeat LED
         heartbeat_counter = 0; // reset the heartbeat counter
@@ -430,8 +430,8 @@ void map_adc_pwm(void){
     if(!use_potentiometer) return; // if the potentiometer is not being used, do not update the PWM value from here
     /*
     * map the ADC reading to the PWM duty cycle
-    * dividing by 675 gives a percentage
-    * multiplying by 752 maps it to a PWM value the ECCP1 can use
+    * dividing by 1023 gives a percentage (external Vref: 0-3.3V = 0-1023)
+    * multiplying by MAX_PWM (750) maps it to a PWM value the ECCP1 can use
     */
     uint32_t pwm_pct = (((uint32_t)avg_adc_reading*100)/1023) * MAX_PWM;
     /*
@@ -680,7 +680,7 @@ int main(void)
     display_main_menu();
     cursor();
 
-    //LCD INIT (AND TEST FOR NOW)
+    //LCD INIT
     SPI2_Open(HOST_CONFIG);
     global_bg_color = bg_color; //lcd_init() clears the whole screen with this colour (declared in lib_ili9341.h)
     lcd_init();
