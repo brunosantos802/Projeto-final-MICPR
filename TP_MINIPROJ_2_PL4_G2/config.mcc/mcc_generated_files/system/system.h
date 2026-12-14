@@ -13,7 +13,7 @@
 */
 
 /*
-© [2026] Microchip Technology Inc. and its subsidiaries.
+ï¿½ [2026] Microchip Technology Inc. and its subsidiaries.
 
     Subject to your compliance with these terms, you may use Microchip 
     software and any derivatives exclusively with Microchip products. 
@@ -47,10 +47,8 @@
 #include "../uart/eusart1.h"
 #include "../system/interrupt.h"
 #include "../system/clock.h"
-#include "../compare/ccp5.h"
 #include "../timer/tmr1.h"
 #include "../timer/tmr2.h"
-#include "../timer/tmr3.h"
 #include "../timer/tmr5.h"
 
 /**
