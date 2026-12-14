@@ -505,6 +505,10 @@ void draw_static_screen(void){
     draw_box(164, 132, 313, 204, line_color);
     lcd_draw_string(172, 182, "DUTY-CYCLE", line_color, bg_color);
 
+    //units next to the live digits (digits are redrawn by update_screen, units never change)
+    lcd_draw_string(63, 145, "RPM", text_color, bg_color); //after the speed digits (30 + 3*9 + 6)
+    lcd_draw_string(243, 145, "%", text_color, bg_color); //after the duty digits (210 + 3*9 + 6)
+
     //duty bar frame + scale
     draw_box(10, 76, 309, 104, line_color);
     lcd_draw_string(10, 56, "0%", line_color, bg_color);
@@ -521,13 +525,40 @@ void draw_static_screen(void){
 #define BAR_Y1 103
 #define BAR_W (BAR_X1 - BAR_X0 + 1) //298 px = 100 %
 
+#define DIGIT_W 9 //every digit is 9 px wide in this font (letters vary), so each digit gets a fixed cell
+
+//splits 0-999 into 3 characters, leading zeros as spaces ("  7", " 42", "412")
+void to_cells(char cells[3], uint16_t v){
+    if (v > 999) v = 999; //only 3 cells on screen
+    cells[0] = (v >= 100) ? (char)('0' + v / 100) : ' ';
+    cells[1] = (v >= 10)  ? (char)('0' + (v / 10) % 10) : ' ';
+    cells[2] = (char)('0' + v % 10);
+}
+
+//redraws only the cells whose character changed; 'shown' remembers what is on screen
+void draw_cells(uint16_t x, uint16_t y, const char cells[3], char shown[3]){
+    for (uint8_t i = 0; i < 3; i++){
+        if (cells[i] == shown[i]) continue; //same digit already on screen, skip
+        uint16_t cx = x + i * DIGIT_W;
+        if (cells[i] == ' '){
+            lcd_fill_rect(cx, y, cx + DIGIT_W - 1, y + 15, bg_color); //blank cell (leading zero), 9x16 px
+        } else {
+            char s[2] = { cells[i], 0 }; //1-char string for lcd_draw_string
+            lcd_draw_string(cx, y, s, text_color, bg_color); //draws the full 9x16 cell, background included
+        }
+        shown[i] = cells[i];
+    }
+}
+
 /*
 * redraws only what changed since the last call, called from main when update_display == 1
 * the static last_* variables remember what is already on screen
 * 0xFFFF / 0xFF can never be real values, so everything is drawn on the first call
 */
 void update_screen(void){
-    static uint16_t last_rpm = 0xFFFF, last_duty = 0xFFFF, last_bar = 0, last_lim = 0xFFFF;
+    static uint16_t last_bar = 0, last_lim = 0xFFFF;
+    static char rpm_shown[3], duty_shown[3]; //digits on screen, start as 0 = nothing drawn, so every cell is drawn on the first call
+    char cells[3];
     static uint8_t last_status = 0xFF;
     char buf[32];
 
@@ -548,21 +579,13 @@ void update_screen(void){
     //bar length in pixels: same idea, scaled to the bar width instead of 100 (750 * 298 needs 32 bit too)
     uint16_t bar = (uint16_t)((uint32_t)pwm_now * BAR_W / MAX_PWM); //0-298 px
 
-    //speed card: clear the value area, draw the new value
-    if (rpm != last_rpm){
-        lcd_fill_rect(8, 138, 154, 170, bg_color);
-        snprintf(buf, sizeof(buf), "%u RPM", rpm);
-        lcd_draw_string(30, 145, buf, text_color, bg_color);
-        last_rpm = rpm;
-    }
+    //speed card: only the digits that changed are redrawn ("RPM" is static)
+    to_cells(cells, rpm);
+    draw_cells(30, 145, cells, rpm_shown); //3 cells at x = 30..56
 
-    //duty card
-    if (duty != last_duty){
-        lcd_fill_rect(166, 138, 311, 170, bg_color);
-        snprintf(buf, sizeof(buf), "%u %%", duty);
-        lcd_draw_string(210, 145, buf, text_color, bg_color);
-        last_duty = duty;
-    }
+    //duty card ("%" is static)
+    to_cells(cells, duty);
+    draw_cells(210, 145, cells, duty_shown); //3 cells at x = 210..236
 
     //duty bar: only fill the strip that changed (grow = text_color, shrink = bg_color)
     if (bar > last_bar){
