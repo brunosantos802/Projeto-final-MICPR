@@ -516,6 +516,12 @@ void draw_static_screen(void){
 
     //separator above the status line
     lcd_draw_line(0, 44, 319, 44, line_color);
+
+    //status line labels (values are drawn by update_screen)
+    lcd_draw_string(8, 14, "Passo", line_color, bg_color); //42 px wide
+    lcd_draw_string(84, 14, "%", line_color, bg_color); //after the 3 step cells (56..82)
+    lcd_draw_string(110, 14, "Lim", line_color, bg_color); //26 px wide
+    lcd_draw_string(170, 14, "%", line_color, bg_color); //after the 3 limit cells (142..168)
 }
 
 //inside of the duty bar frame (frame is drawn at 10..309 x 76..104 by draw_static_screen)
@@ -557,10 +563,15 @@ void draw_cells(uint16_t x, uint16_t y, const char cells[3], char shown[3]){
 */
 void update_screen(void){
     static uint16_t last_bar = 0, last_lim = 0xFFFF;
-    static char rpm_shown[3], duty_shown[3]; //digits on screen, start as 0 = nothing drawn, so every cell is drawn on the first call
+    /*
+    * *_shown[3] = the 3 characters CURRENTLY ON SCREEN for each number, one per digit cell
+    *   (e.g. ' ','4','2' = " 42"). draw_cells() compares against them to redraw only the cells that changed.
+    *   static = kept between calls; they start as 0 (not a digit or ' '), so every cell is drawn on the first call
+    * cells[3] = the 3 characters of the NEW value, filled by to_cells() right before each draw_cells() call
+    */
+    static char rpm_shown[3], duty_shown[3], step_shown[3], lim_shown[3];
     char cells[3];
-    static uint8_t last_status = 0xFF;
-    char buf[32];
+    static uint8_t last_mode = 0xFF, last_on = 0xFF; //0xFF = never drawn
 
     //copy the shared 16-bit values with interrupts off (an ISR could change them between the 2 byte reads)
     INTERRUPT_GlobalInterruptDisable();
@@ -598,15 +609,23 @@ void update_screen(void){
     }
     last_bar = bar;
 
-    //status line: step, limit, control mode, ON/OFF dot (only when one of them changed)
-    //packs the 3 small values into one byte so a single compare detects any change (step <= 10 fits in bits 0-4)
-    uint8_t status = (uint8_t)(button_step | (use_potentiometer << 5) | (motor_on << 6));
-    if (status != last_status || lim != last_lim){ //must run BEFORE the marker block below, which updates last_lim
-        lcd_fill_rect(0, 0, 280, 42, bg_color);
-        snprintf(buf, sizeof(buf), "Passo %u%%  Lim %u%%  %s", button_step, lim_pct, use_potentiometer ? "POT" : "BOT");
-        lcd_draw_string(8, 14, buf, line_color, bg_color);
+    //status line: each field redraws on its own (labels "Passo", "Lim", "%" are static)
+    //step and limit: only the digits that changed
+    to_cells(cells, button_step);
+    draw_cells(56, 14, cells, step_shown); //3 cells at x = 56..82
+    to_cells(cells, lim_pct);
+    draw_cells(142, 14, cells, lim_shown); //3 cells at x = 142..168
+
+    //control mode: "POT" and "BOT" are both 31 px wide, so the new word fully covers the old one
+    if (use_potentiometer != last_mode){
+        lcd_draw_string(200, 14, use_potentiometer ? "POT" : "BOT", line_color, bg_color);
+        last_mode = use_potentiometer;
+    }
+
+    //ON / OFF dot
+    if (motor_on != last_on){
         lcd_draw_filled_circle(300, 22, 8, motor_on ? ILI9341_GREEN : RED);
-        last_status = status;
+        last_on = motor_on;
     }
 
     //max-limit marker: small red tick above the bar at the limit position (x = bar start + limit scaled to the bar width)
