@@ -233,7 +233,7 @@ void menu (void){
                         EUSART1_Write(12);
                         printf("\r\nDUTY CYCLE ATUAL:");
                         printf("\r\n");
-                        printf("\r\nDuty: %lu %%", (uint32_t)pwm * 100 / MAX_PWM); //integer % (old float + %u printed garbage)
+                        printf("\r\nDuty: %lu %%", ((uint32_t)pwm * 100 + MAX_PWM / 2) / MAX_PWM); //integer %, rounded (old float + %u printed garbage)
                         cursor();
                         break;
                     case '7':
@@ -573,9 +573,12 @@ void update_screen(void){
     * duty % = pwm * 100 / MAX_PWM
     * pwm_now is cast to 32 bit first: 750 * 100 = 75000 doesn't fit in 16 bits (max 65535)
     * multiply by 100 BEFORE dividing, otherwise integer division gives 0 for anything below MAX_PWM
+    * + MAX_PWM/2 rounds to the nearest % instead of truncating:
+    *   menu 65 % -> max_pwm = 65*750/100 = 487.5 -> 487 -> 487*100/750 = 64.9 -> would show 64
+    *   with rounding: (48700 + 375) / 750 = 65.4 -> 65
     */
-    uint16_t duty = (uint16_t)((uint32_t)pwm_now * 100 / MAX_PWM); //0-100 %
-    uint16_t lim_pct = (uint16_t)((uint32_t)lim * 100 / MAX_PWM); //0-100 %
+    uint16_t duty = (uint16_t)(((uint32_t)pwm_now * 100 + MAX_PWM / 2) / MAX_PWM); //0-100 %, rounded
+    uint16_t lim_pct = (uint16_t)(((uint32_t)lim * 100 + MAX_PWM / 2) / MAX_PWM); //0-100 %, rounded
     //bar length in pixels: same idea, scaled to the bar width instead of 100 (750 * 298 needs 32 bit too)
     uint16_t bar = (uint16_t)((uint32_t)pwm_now * BAR_W / MAX_PWM); //0-298 px
 
