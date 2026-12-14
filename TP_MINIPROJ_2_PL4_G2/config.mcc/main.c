@@ -57,14 +57,21 @@
 
 */ 
 
-
+//INCLUDES
 #include "mcc_generated_files/system/system.h"
 #include <stdio.h>
+#include "lib_ili9341.h" //Display Driver Library
+//--------------------------------
 
 //DEFINES
 #define MAX_SPEED 600 //max motor speed at 100% duty [RPM]
 #define MAX_PWM 750 //PWM value for 100% duty (really 752, rounded down to keep the math in whole numbers)
 #define MIN_PWM 0 //PWM value for 0% duty
+/*Defines specific to the display*/
+#define bg_color 0x3419
+#define text_color 0xfe00 //values obtained from https://rgbcolorpicker.com/
+#define header_color ILI9341_NAVY //header bar, darker than bg_color
+#define line_color WHITE //card outlines, labels and separators
 
 //GLOBAL VARIABLES
 //volatile = also changed/read inside an ISR, so the compiler must always re-read it from memory
@@ -98,6 +105,11 @@ char menu_select = '0'; //last key received from the terminal
 uint8_t menu_state = 0; //0 = main menu, 2/3/4 = waiting for the answer to that submenu
 uint8_t limit_input = 0; //digits typed so far in menu option 4 [0-100]
 
+//DISPLAY: UPDATE FLAG
+volatile bool update_display = 1; //1 means redraw screen (set by control cycle, buttons and menu; starts at 1 so values show at boot)
+//--------------------------------
+
+//FUNTIONS
 //MENU FUNCTIONS
 void map_step(uint8_t button_step){
     switch(button_step){
@@ -141,6 +153,7 @@ void cursor(void){
 //returns to the main menu: resets the state and redraws the menu
 void back_to_main(void){
     menu_state = 0;
+    update_display = 1; //options 2/3/4 may have changed mode, step or limit
     EUSART1_Write(12); //clear the terminal
     display_main_menu();
     cursor();
@@ -174,6 +187,7 @@ void menu (void){
                         ECCP1_LoadDutyValue(0);
                         update_requested_speed();
                         INTERRUPT_GlobalInterruptEnable();
+                        update_display = 1; //show duty 0 and the red OFF dot
                         printf("\r\nMotor desligado. Selecione um metodo de controlo (opcao 2) para voltar a ligar.");
                         cursor();
                         break;
@@ -346,6 +360,7 @@ void left_btn(void){
 
     ECCP1_LoadDutyValue(pwm); // load the new PWM value to the ECCP1 module
     update_requested_speed();
+    update_display = 1; //button press: redraw screen immediately
 }
 
 void right_btn(void){
@@ -363,6 +378,7 @@ void right_btn(void){
     }
     ECCP1_LoadDutyValue(pwm); // load the new PWM value to the ECCP1 module
     update_requested_speed();
+    update_display = 1; //button press: redraw screen immediately
 }
 //END INTERRUPT FUNCTIONS
 
@@ -448,6 +464,7 @@ void get_adc_reading(void)
     current += ADC_GetConversionResult();
     if (adc_count >= 5) // get the ADC reading from the potentiometer
     {
+        update_display = 1; //control cycle (250 ms): redraw screen in every mode (set before map_adc_pwm, which returns early in button mode / motor off)
         avg_adc_reading = current / adc_count; // calculate the average ADC reading over the last 250ms
         current = 0;
         adc_count = 0;
@@ -459,7 +476,126 @@ void get_adc_reading(void)
 
 //END ADC FUNCTIONS
 
+//DISPLAY FUNCTIONS
+/*
+* Screen: 320x240 landscape, origin (0,0) at the BOTTOM-LEFT corner (bigger y = higher)
+* Text is 16px tall, y is the bottom of the text. Font is proportional (each char has its own width)
+* lcd_fill_rect needs x0<=x1 and y0<=y1 (both inclusive)
+*/
 
+//draws a rectangle outline (the library only has filled rectangles)
+void draw_box(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t color){
+    lcd_draw_line(x0, y0, x1, y0, color); //bottom
+    lcd_draw_line(x0, y1, x1, y1, color); //top
+    lcd_draw_line(x0, y0, x0, y1, color); //left
+    lcd_draw_line(x1, y0, x1, y1, color); //right
+}
+
+//draws everything that never changes, called once at boot (redrawing the whole screen takes ~0.5s(aka way too long))
+void draw_static_screen(void){
+    //header bar + title
+    lcd_fill_rect(0, 212, 319, 239, header_color);
+    lcd_draw_string(8, 218, "CONTROLO MOTOR DC", text_color, header_color);
+
+    //card 1: real speed (value drawn later at y~145)
+    draw_box(6, 132, 156, 204, line_color);
+    lcd_draw_string(14, 182, "VELOCIDADE", line_color, bg_color);
+
+    //card 2: duty-cycle
+    draw_box(164, 132, 313, 204, line_color);
+    lcd_draw_string(172, 182, "DUTY-CYCLE", line_color, bg_color);
+
+    //duty bar frame + scale
+    draw_box(10, 76, 309, 104, line_color);
+    lcd_draw_string(10, 56, "0%", line_color, bg_color);
+    lcd_draw_string(272, 56, "100%", line_color, bg_color);
+
+    //separator above the status line
+    lcd_draw_line(0, 44, 319, 44, line_color);
+}
+
+//inside of the duty bar frame (frame is drawn at 10..309 x 76..104 by draw_static_screen)
+#define BAR_X0 11
+#define BAR_X1 308
+#define BAR_Y0 77
+#define BAR_Y1 103
+#define BAR_W (BAR_X1 - BAR_X0 + 1) //298 px = 100 %
+
+/*
+* redraws only what changed since the last call, called from main when update_display == 1
+* the static last_* variables remember what is already on screen
+* 0xFFFF / 0xFF can never be real values, so everything is drawn on the first call
+*/
+void update_screen(void){
+    static uint16_t last_rpm = 0xFFFF, last_duty = 0xFFFF, last_bar = 0, last_lim = 0xFFFF;
+    static uint8_t last_status = 0xFF;
+    char buf[32];
+
+    //copy the shared 16-bit values with interrupts off (an ISR could change them between the 2 byte reads)
+    INTERRUPT_GlobalInterruptDisable();
+    uint16_t rpm = encoder_speed;
+    uint16_t pwm_now = pwm;
+    uint16_t lim = max_pwm;
+    INTERRUPT_GlobalInterruptEnable();
+
+    /*
+    * duty % = pwm * 100 / MAX_PWM
+    * pwm_now is cast to 32 bit first: 750 * 100 = 75000 doesn't fit in 16 bits (max 65535)
+    * multiply by 100 BEFORE dividing, otherwise integer division gives 0 for anything below MAX_PWM
+    */
+    uint16_t duty = (uint16_t)((uint32_t)pwm_now * 100 / MAX_PWM); //0-100 %
+    uint16_t lim_pct = (uint16_t)((uint32_t)lim * 100 / MAX_PWM); //0-100 %
+    //bar length in pixels: same idea, scaled to the bar width instead of 100 (750 * 298 needs 32 bit too)
+    uint16_t bar = (uint16_t)((uint32_t)pwm_now * BAR_W / MAX_PWM); //0-298 px
+
+    //speed card: clear the value area, draw the new value
+    if (rpm != last_rpm){
+        lcd_fill_rect(8, 138, 154, 170, bg_color);
+        snprintf(buf, sizeof(buf), "%u RPM", rpm);
+        lcd_draw_string(30, 145, buf, text_color, bg_color);
+        last_rpm = rpm;
+    }
+
+    //duty card
+    if (duty != last_duty){
+        lcd_fill_rect(166, 138, 311, 170, bg_color);
+        snprintf(buf, sizeof(buf), "%u %%", duty);
+        lcd_draw_string(210, 145, buf, text_color, bg_color);
+        last_duty = duty;
+    }
+
+    //duty bar: only fill the strip that changed (grow = text_color, shrink = bg_color)
+    if (bar > last_bar){
+        lcd_fill_rect(BAR_X0 + last_bar, BAR_Y0, BAR_X0 + bar - 1, BAR_Y1, text_color);
+    } else if (bar < last_bar){
+        lcd_fill_rect(BAR_X0 + bar, BAR_Y0, BAR_X0 + last_bar - 1, BAR_Y1, bg_color);
+    }
+    last_bar = bar;
+
+    //status line: step, limit, control mode, ON/OFF dot (only when one of them changed)
+    //packs the 3 small values into one byte so a single compare detects any change (step <= 10 fits in bits 0-4)
+    uint8_t status = (uint8_t)(button_step | (use_potentiometer << 5) | (motor_on << 6));
+    if (status != last_status || lim != last_lim){ //must run BEFORE the marker block below, which updates last_lim
+        lcd_fill_rect(0, 0, 280, 42, bg_color);
+        snprintf(buf, sizeof(buf), "Passo %u%%  Lim %u%%  %s", button_step, lim_pct, use_potentiometer ? "POT" : "BOT");
+        lcd_draw_string(8, 14, buf, line_color, bg_color);
+        lcd_draw_filled_circle(300, 22, 8, motor_on ? ILI9341_GREEN : RED);
+        last_status = status;
+    }
+
+    //max-limit marker: small red tick above the bar at the limit position (x = bar start + limit scaled to the bar width)
+    if (lim != last_lim){
+        if (last_lim != 0xFFFF){ //erase the old tick (skipped on the first call: nothing drawn yet)
+            uint16_t x_old = BAR_X0 + (uint16_t)((uint32_t)last_lim * BAR_W / MAX_PWM);
+            lcd_fill_rect(x_old - 1, 106, x_old + 1, 112, bg_color);
+        }
+        uint16_t x_new = BAR_X0 + (uint16_t)((uint32_t)lim * BAR_W / MAX_PWM);
+        lcd_fill_rect(x_new - 1, 106, x_new + 1, 112, ILI9341_RED);
+        last_lim = lim;
+    }
+}
+//END DISPLAY FUNCTIONS
+//--------------------------------
 
 /*
     Main application
@@ -498,11 +634,23 @@ int main(void)
     //UART MENU
     display_main_menu();
     cursor();
+
+    //LCD INIT (AND TEST FOR NOW)
+    SPI2_Open(HOST_CONFIG);
+    global_bg_color = bg_color; //lcd_init() clears the whole screen with this colour (declared in lib_ili9341.h)
+    lcd_init();
+    draw_static_screen(); //labels, boxes and bar frame (drawn once)
+    
+    //MAIN LOOP
     while(1)
     {  
         menu(); //UART MENU
         heartbeat(); //HEARTBEAT FOR DEBUGGING
         button_press_feedback(); //VISUAL FEEDBACK FOR BUTTON PRESSES
         compute_encoder_speed(); //UPDATES REAL RPM
+        if (update_display){
+            update_display = 0; //clear BEFORE drawing so a request made during the redraw isn't lost
+            update_screen(); //TFT: redraws only the values that changed
+        }
     }    
 }
