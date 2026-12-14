@@ -8,7 +8,7 @@
 
 #include <stdlib.h>
 #include "lib_ili9341.h"
-#include "mcc_generated_files/mcc.h"
+#include "mcc_generated_files/system/system.h"
 
 
 uint16_t global_bg_color = BLACK;
@@ -137,7 +137,7 @@ void lcd_send(bool dc, uint8_t value)
     
     LCD_CS = 0;
     //sendSPI(value);
-    SPI2_ExchangeByte(value);
+    SPI2_ByteExchange(value);
     LCD_CS = 1;
 }
 

@@ -50,6 +50,7 @@
 #include "../timer/tmr1.h"
 #include "../timer/tmr2.h"
 #include "../timer/tmr5.h"
+#include "../spi/mssp2.h"
 
 /**
  * @ingroup systemdriver

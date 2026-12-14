@@ -47,6 +47,7 @@ void SYSTEM_Initialize(void)
     ECCP2_Initialize();
     EPWM1_Initialize();
     EUSART1_Initialize();
+    SPI2_Initialize();
     INTERRUPT_Initialize();
 }
 
