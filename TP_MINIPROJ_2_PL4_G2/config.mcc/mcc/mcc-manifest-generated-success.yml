@@ -2,7 +2,7 @@
 
 manifest_file_version: 1.0.0
 project: N/A
-creation_date: 2026-12-14T09:43:48.026Z[Europe/Lisbon]
+creation_date: 2026-12-14T11:17:43.726Z[Europe/Lisbon]
 operating_system: Linux
 mcc_mode: VSCodePlugin
 mcc_mode_version: Unknown
@@ -26,6 +26,8 @@ modules:
 - {name: '@mchp-mcc/scf-pic8-eccp-v1', type: MELODY, version: 1.0.0}
 - {name: '@mchp-mcc/scf-pic8-eusart-v1', type: MELODY, version: 7.2.1}
 - {name: '@mchp-mcc/scf-pic8-interrupt-v4', type: MELODY, version: 1.0.2}
+- {name: '@mchp-mcc/scf-pic8-mssp-v1', type: MELODY, version: 7.0.5}
 - {name: '@mchp-mcc/scf-pic8-osc-v6', type: MELODY, version: 1.0.5}
 - {name: '@mchp-mcc/scf-pic8-tmr1-v2', type: MELODY, version: 2.1.0}
 - {name: '@mchp-mcc/scf-pic8-tmr2-v2', type: MELODY, version: 2.0.0}
+- {name: '@mchp-mcc/spi-host-driver', type: MELODY, version: 1.3.1}

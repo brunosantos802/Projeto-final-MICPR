@@ -329,6 +329,106 @@
 #define IO_RC7_SetAnalogMode()      do { ANSELCbits.ANSC7 = 1; } while(0)
 #define IO_RC7_SetDigitalMode()     do { ANSELCbits.ANSC7 = 0; } while(0)
 
+// get/set RD0 aliases
+#define IO_RD0_TRIS                 TRISDbits.TRISD0
+#define IO_RD0_LAT                  LATDbits.LATD0
+#define IO_RD0_PORT                 PORTDbits.RD0
+#define IO_RD0_WPU                  WPUDbits.
+#define IO_RD0_OD                   ODCONDbits.
+#define IO_RD0_ANS                  ANSELDbits.ANSD0
+#define IO_RD0_SetHigh()            do { LATDbits.LATD0 = 1; } while(0)
+#define IO_RD0_SetLow()             do { LATDbits.LATD0 = 0; } while(0)
+#define IO_RD0_Toggle()             do { LATDbits.LATD0 = ~LATDbits.LATD0; } while(0)
+#define IO_RD0_GetValue()           PORTDbits.RD0
+#define IO_RD0_SetDigitalInput()    do { TRISDbits.TRISD0 = 1; } while(0)
+#define IO_RD0_SetDigitalOutput()   do { TRISDbits.TRISD0 = 0; } while(0)
+#define IO_RD0_SetPullup()          do { WPUDbits. = 1; } while(0)
+#define IO_RD0_ResetPullup()        do { WPUDbits. = 0; } while(0)
+#define IO_RD0_SetPushPull()        do { ODCONDbits. = 0; } while(0)
+#define IO_RD0_SetOpenDrain()       do { ODCONDbits. = 1; } while(0)
+#define IO_RD0_SetAnalogMode()      do { ANSELDbits.ANSD0 = 1; } while(0)
+#define IO_RD0_SetDigitalMode()     do { ANSELDbits.ANSD0 = 0; } while(0)
+
+// get/set RD1 aliases
+#define IO_RD1_TRIS                 TRISDbits.TRISD1
+#define IO_RD1_LAT                  LATDbits.LATD1
+#define IO_RD1_PORT                 PORTDbits.RD1
+#define IO_RD1_WPU                  WPUDbits.
+#define IO_RD1_OD                   ODCONDbits.
+#define IO_RD1_ANS                  ANSELDbits.ANSD1
+#define IO_RD1_SetHigh()            do { LATDbits.LATD1 = 1; } while(0)
+#define IO_RD1_SetLow()             do { LATDbits.LATD1 = 0; } while(0)
+#define IO_RD1_Toggle()             do { LATDbits.LATD1 = ~LATDbits.LATD1; } while(0)
+#define IO_RD1_GetValue()           PORTDbits.RD1
+#define IO_RD1_SetDigitalInput()    do { TRISDbits.TRISD1 = 1; } while(0)
+#define IO_RD1_SetDigitalOutput()   do { TRISDbits.TRISD1 = 0; } while(0)
+#define IO_RD1_SetPullup()          do { WPUDbits. = 1; } while(0)
+#define IO_RD1_ResetPullup()        do { WPUDbits. = 0; } while(0)
+#define IO_RD1_SetPushPull()        do { ODCONDbits. = 0; } while(0)
+#define IO_RD1_SetOpenDrain()       do { ODCONDbits. = 1; } while(0)
+#define IO_RD1_SetAnalogMode()      do { ANSELDbits.ANSD1 = 1; } while(0)
+#define IO_RD1_SetDigitalMode()     do { ANSELDbits.ANSD1 = 0; } while(0)
+
+// get/set RD4 aliases
+#define MOSI_TRIS                 TRISDbits.TRISD4
+#define MOSI_LAT                  LATDbits.LATD4
+#define MOSI_PORT                 PORTDbits.RD4
+#define MOSI_WPU                  WPUDbits.
+#define MOSI_OD                   ODCONDbits.
+#define MOSI_ANS                  ANSELDbits.ANSD4
+#define MOSI_SetHigh()            do { LATDbits.LATD4 = 1; } while(0)
+#define MOSI_SetLow()             do { LATDbits.LATD4 = 0; } while(0)
+#define MOSI_Toggle()             do { LATDbits.LATD4 = ~LATDbits.LATD4; } while(0)
+#define MOSI_GetValue()           PORTDbits.RD4
+#define MOSI_SetDigitalInput()    do { TRISDbits.TRISD4 = 1; } while(0)
+#define MOSI_SetDigitalOutput()   do { TRISDbits.TRISD4 = 0; } while(0)
+#define MOSI_SetPullup()          do { WPUDbits. = 1; } while(0)
+#define MOSI_ResetPullup()        do { WPUDbits. = 0; } while(0)
+#define MOSI_SetPushPull()        do { ODCONDbits. = 0; } while(0)
+#define MOSI_SetOpenDrain()       do { ODCONDbits. = 1; } while(0)
+#define MOSI_SetAnalogMode()      do { ANSELDbits.ANSD4 = 1; } while(0)
+#define MOSI_SetDigitalMode()     do { ANSELDbits.ANSD4 = 0; } while(0)
+
+// get/set RE0 aliases
+#define DC_TRIS                 TRISEbits.TRISE0
+#define DC_LAT                  LATEbits.LATE0
+#define DC_PORT                 PORTEbits.RE0
+#define DC_WPU                  WPUEbits.
+#define DC_OD                   ODCONEbits.
+#define DC_ANS                  ANSELEbits.ANSE0
+#define DC_SetHigh()            do { LATEbits.LATE0 = 1; } while(0)
+#define DC_SetLow()             do { LATEbits.LATE0 = 0; } while(0)
+#define DC_Toggle()             do { LATEbits.LATE0 = ~LATEbits.LATE0; } while(0)
+#define DC_GetValue()           PORTEbits.RE0
+#define DC_SetDigitalInput()    do { TRISEbits.TRISE0 = 1; } while(0)
+#define DC_SetDigitalOutput()   do { TRISEbits.TRISE0 = 0; } while(0)
+#define DC_SetPullup()          do { WPUEbits. = 1; } while(0)
+#define DC_ResetPullup()        do { WPUEbits. = 0; } while(0)
+#define DC_SetPushPull()        do { ODCONEbits. = 0; } while(0)
+#define DC_SetOpenDrain()       do { ODCONEbits. = 1; } while(0)
+#define DC_SetAnalogMode()      do { ANSELEbits.ANSE0 = 1; } while(0)
+#define DC_SetDigitalMode()     do { ANSELEbits.ANSE0 = 0; } while(0)
+
+// get/set RE1 aliases
+#define CS_TRIS                 TRISEbits.TRISE1
+#define CS_LAT                  LATEbits.LATE1
+#define CS_PORT                 PORTEbits.RE1
+#define CS_WPU                  WPUEbits.
+#define CS_OD                   ODCONEbits.
+#define CS_ANS                  ANSELEbits.ANSE1
+#define CS_SetHigh()            do { LATEbits.LATE1 = 1; } while(0)
+#define CS_SetLow()             do { LATEbits.LATE1 = 0; } while(0)
+#define CS_Toggle()             do { LATEbits.LATE1 = ~LATEbits.LATE1; } while(0)
+#define CS_GetValue()           PORTEbits.RE1
+#define CS_SetDigitalInput()    do { TRISEbits.TRISE1 = 1; } while(0)
+#define CS_SetDigitalOutput()   do { TRISEbits.TRISE1 = 0; } while(0)
+#define CS_SetPullup()          do { WPUEbits. = 1; } while(0)
+#define CS_ResetPullup()        do { WPUEbits. = 0; } while(0)
+#define CS_SetPushPull()        do { ODCONEbits. = 0; } while(0)
+#define CS_SetOpenDrain()       do { ODCONEbits. = 1; } while(0)
+#define CS_SetAnalogMode()      do { ANSELEbits.ANSE1 = 1; } while(0)
+#define CS_SetDigitalMode()     do { ANSELEbits.ANSE1 = 0; } while(0)
+
 /**
  * @ingroup  pinsdriver
  * @brief GPIO and peripheral I/O initialization

@@ -44,7 +44,7 @@ void PIN_MANAGER_Initialize(void)
     LATB = 0x0;
     LATC = 0x40;
     LATD = 0x0;
-    LATE = 0x0;
+    LATE = 0x2;
     /**
     ODx registers
     */
@@ -55,8 +55,8 @@ void PIN_MANAGER_Initialize(void)
     TRISA = 0xDD;
     TRISB = 0xFB;
     TRISC = 0xBB;
-    TRISD = 0xFF;
-    TRISE = 0x87;
+    TRISD = 0xEE;
+    TRISE = 0x84;
 
     /**
     ANSELx registers
@@ -64,8 +64,8 @@ void PIN_MANAGER_Initialize(void)
     ANSELA = 0xD;
     ANSELB = 0x30;
     ANSELC = 0x3C;
-    ANSELD = 0xFF;
-    ANSELE = 0x7;
+    ANSELD = 0xEC;
+    ANSELE = 0x4;
 
     /**
     WPUx registers
