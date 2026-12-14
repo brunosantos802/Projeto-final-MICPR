@@ -57,8 +57,8 @@ void ADC_Initialize(void)
     // ADPREF external; ADNREF external; TRIGSEL CCP5; 
     ADCON1 = 0x5;
 
-    // ADCS FOSC/16; ACQT 6; ADFM right; 
-    ADCON2 = 0x9D;
+    // ADCS FOSC/16; ACQT 12; ADFM right; 
+    ADCON2 = 0xAD;
 
     // ADRESL 0x0; 
     ADRESL = 0x0;

@@ -94,10 +94,10 @@ void map_step(uint8_t button_step){
             increase_pwm_by_step = 15; //was really 15.04
             break;
         case 5:
-            increase_pwm_by_step = 37; //was 37.6 
+            increase_pwm_by_step = 37; //was meant to be 37.6 
             break;
         case 10:
-            increase_pwm_by_step = 75; //was 75.2
+            increase_pwm_by_step = 75; //was meant to be 75.2
             break;
     }
 }
@@ -214,8 +214,17 @@ void encoder_callback(uint16_t TimerValueUS){ //calculates the time it took sinc
 void compute_encoder_speed(void){
     uint32_t time = encoder_time;
     if(time != 0){
+        //calculate the speed in RPM
+        /*
+        *time is in ticks, we need to convert it to us
+        timer5 counts at 375kHz, so 1 tick = 1/375000 seconds = 2.6667 us (8/3us)
+        so 8/3 is the conversion factor from ticks to us
+        * 1 turn = 24 pulses, so we need to divide by 24 to get the time for 1 turn
+        * 1 minute = 60000000 microseconds, so we need to multiply by that to get the speed in RPM
+        */
         encoder_speed = 60000000UL / (time*8/3) / 24; //UL suffix tells the compiler to set it as a unsigned long (uint32_t) 
     }else{
+        //stops division by zero if the encoder_time is 0 (no pulses received)
         encoder_speed = 0;
     }
 }
