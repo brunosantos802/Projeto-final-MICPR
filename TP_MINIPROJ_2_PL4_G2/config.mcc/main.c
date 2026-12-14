@@ -429,22 +429,13 @@ void map_adc_pwm(void){
     if(!motor_on) return; // motor was turned off through the menu
     if(!use_potentiometer) return; // if the potentiometer is not being used, do not update the PWM value from here
     /*
-    * map the ADC reading to the PWM duty cycle
-    * dividing by 1023 gives a percentage (external Vref: 0-3.3V = 0-1023)
-    * multiplying by MAX_PWM (750) maps it to a PWM value the ECCP1 can use
+    * maps the ADC reading (0-1023) straight to a PWM value (0-750), pwm = adc*750/1023
+    * cast to 32 bit cause 1023*750 doesnt fit in 16 bits, and we multiply before dividing so integer division doesnt give 0
+    * the +1023/2 rounds to the nearest value instead of always rounding down
+    *   (adding half the divisor pushes anything .5 or above over to the next whole number, then the division chops the rest)
+    * only one division so we dont lose decimals twice (old version went through a whole % first so 50% pot showed 49%)
     */
-    uint32_t pwm_pct = (((uint32_t)avg_adc_reading*100)/1023) * MAX_PWM;
-    /*
-    * needed the *100 to be able to make integer divison
-    * without it avg_adc_reading/1023 would range between 0 and 1.
-    * as an integer, i would not get the correct result, so we make it vary as a percentage from 0-100
-    * and then later divide by 100 to get the correct value for the PWM duty cycle calculation.
-    * granted, within reason it always drops decimals so 300.9 will be 300 not 301 but it good enough
-    * the PWM duty cycle can vary between 0 and 752, we discard the last 2 to keep round numbers (avoud floats as much as possible),
-    * so we multiply by 750 to get the correct value for the PWM duty cycle
-    */
-    //global pwm value
-    pwm = pwm_pct/100;
+    pwm = (uint16_t)(((uint32_t)avg_adc_reading * MAX_PWM + 1023 / 2) / 1023);
     /*
     * Clamp pwm in case there in some random error or something weird
     * noise shouldnt be an issue in proteus but if we ever have to test it on a board it might be needed
