@@ -3,11 +3,17 @@
     "configurations": [
         {
             "name": "default",
+<<<<<<< Updated upstream
             "id": "",
             "device": "PIC18F46K22",
             "imagePath": "./out/TP_MINIPROJ_2_PL4_G2/default.elf",
             "toolProperties": "default-tool-base",
             "tool": "Simulator",
+=======
+            "id": "conf1",
+            "device": "PIC18F46K22",
+            "imagePath": "./out/TP_MINIPROJ_2_PL4_G2/default.elf",
+>>>>>>> Stashed changes
             "packs": [
                 {
                     "name": "PIC18F-K_DFP",
@@ -25,11 +31,14 @@
             "type": "toolchain",
             "provider": "microchip.toolchains:xc8@4.00",
             "properties": {}
+<<<<<<< Updated upstream
         },
         {
             "name": "default-tool-base",
             "type": "tool",
             "properties": {}
+=======
+>>>>>>> Stashed changes
         }
     ],
     "fileSets": [
@@ -39,6 +48,7 @@
                 {
                     "include": "**/*",
                     "exclude": "**/@(build|_build|out|cmake|.vscode)/**/*"
+<<<<<<< Updated upstream
                 },
                 "config.mcc/mcc_generated_files/system/src/interrupt.c",
                 "config.mcc/mcc_generated_files/system/src/clock.c",
@@ -54,6 +64,9 @@
                 "config.mcc/mcc_generated_files/timer/src/tmr5.c",
                 "config.mcc/mcc_generated_files/capture/src/eccp2.c",
                 "config.mcc/mcc_generated_files/spi/src/mssp2.c"
+=======
+                }
+>>>>>>> Stashed changes
             ]
         }
     ]
