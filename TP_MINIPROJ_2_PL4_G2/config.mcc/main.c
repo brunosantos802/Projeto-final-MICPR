@@ -61,6 +61,7 @@
 #include "mcc_generated_files/system/system.h"
 #include <stdio.h>
 #include "lib_ili9341.h" //Display Driver Library
+#include "tft_images.h"
 //--------------------------------
 
 //DEFINES
@@ -482,6 +483,34 @@ void draw_box(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t color
     lcd_draw_line(x1, y0, x1, y1, color); //right
 }
 
+//SPLASH SCREEN (code from the TFT example)
+char string[50] = ""; //text buffer for the splash screen strings
+
+//pointers to the images declared in tft_images.h
+uint16_t *prtimg = &IPL80x80[0];
+uint16_t *prtimg2 = &autor1_56x75[0];
+uint16_t *prtimg3 = &autor2_75x92[0];
+
+void draw_splash_screen(void){
+    lcd_draw_string(82, 220, "ENGENHARIA ELETROTECNICA", FUCHSIA, BLACK);
+    snprintf(string, sizeof(string), "MICROPROCESSADORES");
+    lcd_draw_string(85, 190, string, LIME, BLACK);
+    snprintf(string, sizeof(string), "2026 / 27");
+    lcd_draw_string(120, 165, string, ILI9341_PINK, BLACK);
+    snprintf(string, sizeof(string), "MINI PROJETO");
+    lcd_draw_string(60, 140, string, RED, BLACK);
+    snprintf(string, sizeof(string), "CONTROLO MOTOR DC");
+    lcd_draw_string(40, 120, string, RED, BLACK);
+    snprintf(string, sizeof(string), "Autores: Bruno Santos");
+    lcd_draw_string(20, 95, string, YELLOW, BLACK);
+    snprintf(string, sizeof(string), "Diogo Oliveira");
+    lcd_draw_string(90, 75, string, YELLOW, BLACK);
+
+    lcd_draw_image(0, 194, 80, 45, prtimg); //IPL logo
+    lcd_draw_image(0, 0, 40, 41, prtimg2); //Bruno
+    lcd_draw_image(279, 0, 40, 66, prtimg3); //Diogo
+}
+
 //draws everything that never changes, called once at boot (redrawing the whole screen takes ~0.5s(aka way too long))
 void draw_static_screen(void){
     //header bar + title
@@ -651,6 +680,15 @@ int main(void)
     //Individual manual configurations
     INTCON2bits.RBPU = 1; //set PORTB pull-ups to be disabled added manually as mentioned in class
 
+    //LCD INIT
+    SPI2_Open(HOST_CONFIG);
+    global_bg_color = BLACK; //lcd_init() clears the whole screen with this colour (declared in lib_ili9341.h)
+    lcd_init();
+    draw_splash_screen();
+    __delay_ms(3000); //time the splash screen stays visible
+    lcd_fill(bg_color); //clears the splash screen
+    draw_static_screen(); //labels, boxes and bar frame (drawn once)
+
     // If using interrupts in PIC18 High/Low Priority Mode you need to enable the Global High and Low Interrupts 
     // If using interrupts in PIC Mid-Range Compatibility Mode you need to enable the Global and Peripheral Interrupts 
     // Use the following macros to: 
@@ -670,12 +708,6 @@ int main(void)
     //UART MENU
     display_main_menu();
     cursor();
-
-    //LCD INIT
-    SPI2_Open(HOST_CONFIG);
-    global_bg_color = bg_color; //lcd_init() clears the whole screen with this colour (declared in lib_ili9341.h)
-    lcd_init();
-    draw_static_screen(); //labels, boxes and bar frame (drawn once)
     
     //MAIN LOOP
     while(1)

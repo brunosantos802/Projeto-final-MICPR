@@ -1,0 +1,60 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "id": "",
+            "device": "PIC18F46K22",
+            "imagePath": "./out/TP_MINIPROJ_2_PL4_G2/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Simulator",
+            "packs": [
+                {
+                    "name": "PIC18F-K_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.17.312"
+                }
+            ],
+            "fileSet": "default",
+            "toolchain": "default-XC8"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC8",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc8@4.00",
+            "properties": {}
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "default",
+            "files": [
+                {
+                    "include": "**/*",
+                    "exclude": "**/@(build|_build|out|cmake|.vscode)/**/*"
+                },
+                "config.mcc/mcc_generated_files/system/src/interrupt.c",
+                "config.mcc/mcc_generated_files/system/src/clock.c",
+                "config.mcc/mcc_generated_files/system/src/system.c",
+                "config.mcc/mcc_generated_files/system/src/config_bits.c",
+                "config.mcc/main.c",
+                "config.mcc/mcc_generated_files/system/src/pins.c",
+                "config.mcc/mcc_generated_files/timer/src/tmr1.c",
+                "config.mcc/mcc_generated_files/timer/src/tmr2.c",
+                "config.mcc/mcc_generated_files/pwm/src/eccp1.c",
+                "config.mcc/mcc_generated_files/adc/src/adc.c",
+                "config.mcc/mcc_generated_files/uart/src/eusart1.c",
+                "config.mcc/mcc_generated_files/timer/src/tmr5.c",
+                "config.mcc/mcc_generated_files/capture/src/eccp2.c",
+                "config.mcc/mcc_generated_files/spi/src/mssp2.c"
+            ]
+        }
+    ]
+}
